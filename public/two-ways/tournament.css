@@ -1,0 +1,193 @@
+/* Tournament invitation. The two parts share the same perforated edge. */
+#upcoming {
+  margin:clamp(58px,6.5vw,140px) auto clamp(18px,2.1vw,70px);
+  max-width:1720px;
+  width:96%;
+  scroll-margin-top:clamp(88px,13svh,155px);
+  container-type:inline-size;
+  filter:drop-shadow(0 1.3vw 1.6vw rgb(15 46 115 / 12%));
+}
+.ticket {
+  --cut:1.38cqw;
+  display:grid;
+  grid-template-columns:59.5% 40.5%;
+  text-align:left;
+  color:var(--paper);
+  position:relative;
+  border-radius:2.6cqw;
+  overflow:hidden;
+  isolation:isolate;
+  background:transparent;
+}
+.match {
+  position:relative;
+  isolation:isolate;
+  padding:3.35cqw 4.4cqw 4.1cqw;
+  background:var(--blue);
+  overflow:hidden;
+}
+.match .bluewave {
+  background:radial-gradient(ellipse at 110% 58%,#198bff 0%,#0547f2 58%,#002ac2 100%);
+}
+.match .bluewave svg {transform:translateX(22%) rotate(19deg) scale(1.28);opacity:.72}
+.invitation {
+  font:700 3.45cqw/1 Pen,cursive;
+  color:var(--gold);
+  transform:rotate(-5deg);
+  transform-origin:left bottom;
+  width:max-content;
+  margin-bottom:.36cqw;
+}
+#next-title {
+  margin:0;
+  font-size:7.74cqw;
+  letter-spacing:-.033em;
+  line-height:.97;
+  white-space:nowrap;
+}
+#next-title span {display:inline}
+#next-title em {color:var(--gold);font-style:normal}
+.event-date {
+  margin-top:1.54cqw;
+  display:flex;
+  align-items:center;
+  gap:.58em;
+  font-weight:700;
+  letter-spacing:-.023em;
+  font-size:clamp(1rem,1.69cqw,1.85rem);
+}
+.event-date svg {width:1.12em;height:1.12em;stroke-width:1.85}
+.count-clock:not([hidden]){
+  width:92%;
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  margin:2.85cqw 0 3.18cqw -.98cqw;
+}
+.count-clock>div {display:grid;gap:.54cqw;justify-items:center;position:relative}
+.count-clock>div+div::before {
+  content:"";
+  position:absolute;
+  left:0;
+  top:1.9cqw;
+  width:.62cqw;
+  height:.62cqw;
+  border-radius:50%;
+  background:var(--gold);
+  box-shadow:0 1.86cqw var(--gold);
+}
+.count-clock b {font:700 6.4cqw/.96 var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.025em}
+.count-clock span {font-size:clamp(.77rem,1.04cqw,1.1rem);font-weight:700;text-transform:uppercase;letter-spacing:.092em}
+.match .join {font-size:clamp(1rem,1.5cqw,1.55rem);min-height:clamp(50px,5.1cqw,83px);position:relative}
+.match:has(.count-clock[hidden]) .join {margin-top:3.2cqw}
+.payouts {
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  position:relative;
+  padding:3.5cqw 3.9cqw 3.5cqw 4.35cqw;
+  color:var(--navy);
+  background:linear-gradient(115deg,#ffde38,#ffe56a);
+}
+.payouts::before,.payouts::after {
+  content:"";position:absolute;z-index:2;
+  width:calc(2 * var(--cut));aspect-ratio:1;
+  border-radius:50%;left:calc(-1 * var(--cut));top:calc(-1 * var(--cut));
+  background:var(--paper);
+}
+.payouts::after {top:auto;bottom:calc(-1 * var(--cut))}
+.payout-title {display:flex;align-items:center;justify-content:space-between;gap:1.2cqw;margin-bottom:1.45cqw}
+.payout-title::before {
+  content:"";position:absolute;inset:0 auto 0 -1.5px;width:3px;
+  background:repeating-linear-gradient(to bottom,var(--paper) 0 .67cqw,transparent .67cqw 1.27cqw);
+}
+.payout-title h4 {margin:0;font-size:4.58cqw;line-height:.98}
+.prize-crown {
+  flex:none;
+  width:7.45cqw;
+  aspect-ratio:1;
+  border-radius:50%;
+  position:relative;
+  overflow:hidden;
+  background:#14191c;
+  transform:rotate(11deg);
+  box-shadow:0 0 0 .23cqw #152031,0 .4cqw .01cqw #967111,0 .72cqw 1.5cqw #73470152;
+}
+.prize-crown img {position:absolute;width:260%;max-width:none;top:-147.8%;left:-130.3%;pointer-events:none}
+.awards {margin:0}
+.awards>div {
+  display:flex;
+  gap:.7em;
+  align-items:center;
+  justify-content:space-between;
+  padding:1.63cqw 0;
+  border-top:1px solid rgb(8 21 57 / 31%);
+}
+.awards>div:last-child {padding-bottom:0}
+.awards dt {font-size:clamp(1rem,1.57cqw,1.7rem);font-weight:700;letter-spacing:-.04em;line-height:1.1}
+.awards dd {margin:0;white-space:nowrap;display:flex;align-items:baseline;gap:.52cqw}
+.awards dd span {font-size:clamp(.89rem,1.27cqw,1.35rem);font-weight:700}
+.awards dd b {font:700 4.05cqw/1.1 var(--display);letter-spacing:-.022em}
+@media (prefers-reduced-motion:no-preference){
+  #upcoming .ticket {transition:transform .78s var(--fast);transform:translateY(40px) rotate(-1.65deg) scale(.96)}
+  #upcoming.in-view .ticket,#upcoming:focus-within .ticket {transform:none}
+  .in-view .prize-crown {animation:coin-drop .92s var(--fast) both}
+  .in-view .awards>div {animation:show-prize .66s var(--fast) both}
+  .in-view .awards>div:nth-child(2){animation-delay:.09s}
+  .in-view .awards>div:nth-child(3){animation-delay:.18s}
+  @keyframes show-prize {from{transform:translateX(15%);opacity:0}to{transform:none;opacity:1}}
+  @keyframes coin-drop {from{transform:translateY(-50%) rotate(-65deg) scale(.75)}65%{transform:translateY(3%) rotate(16deg) scale(1.03)}to{transform:rotate(11deg)}}
+}
+@media(max-width:960px){
+  #upcoming {width:100%}
+  .ticket {grid-template-columns:57.5% 42.5%}
+  .match {padding:4cqw 3.6cqw}
+  .count-clock:not([hidden]) {width:100%}
+  .count-clock span {letter-spacing:.035em;font-size:.75rem}
+  .payouts {padding-inline:3.5cqw}
+  .prize-crown {width:8.25cqw}
+  .awards>div {padding-block:2.3cqw}
+}
+@media(max-width:760px) {
+  #upcoming {width:min(100%,490px,max(300px,47svh));margin-top:45px;scroll-margin-top:clamp(74px,10svh,115px)}
+  .ticket {--cut:3.3cqw;grid-template-columns:1fr;border-radius:6.3cqw}
+  .match {padding:8cqw 5cqw 8.3cqw;text-align:center}
+  .match .bluewave svg {transform:translateX(7%) rotate(5deg) scale(1.21)}
+  .invitation {margin:0 auto 1.5cqw;font-size:8cqw;transform-origin:center}
+  #next-title {font-size:13.2cqw}
+  .event-date {justify-content:center;gap:.4em;font-size:clamp(.95rem,4.25cqw,1.2rem);margin:3.4cqw auto 0}
+  .count-clock:not([hidden]) {width:100%;margin:6.05cqw 0 7.2cqw}
+  .count-clock b {font-size:12.7cqw}
+  .count-clock>div {gap:1.12cqw}
+  .count-clock span {font-size:clamp(.71rem,3.38cqw,.94rem);letter-spacing:.03em}
+  .count-clock>div+div::before {top:3.8cqw;width:1.28cqw;height:1.28cqw;box-shadow:0 3.8cqw var(--gold)}
+  .match .join {padding-inline:1.25em;width:min(100%,350px);min-height:clamp(48px,14.5cqw,60px);font-size:clamp(.98rem,4.62cqw,1.24rem)}
+  .payouts {padding:7.9cqw 7.3cqw 8cqw}
+  .payouts::before,.payouts::after {top:calc(-1 * var(--cut));bottom:auto}
+  .payouts::after {left:auto;right:calc(-1 * var(--cut))}
+  .payout-title::before {inset:-1.5px 0 auto 0;width:auto;height:3px;background:repeating-linear-gradient(to right,var(--paper) 0 2cqw,transparent 2cqw 3.7cqw)}
+  .payout-title {margin:0 0 3.8cqw}
+  .payout-title h4 {font-size:10.35cqw}
+  .prize-crown {width:16cqw;box-shadow:0 0 0 .42cqw #152031,0 .8cqw .02cqw #967111,0 1.26cqw 3.5cqw #73470149}
+  .awards>div {padding:3.55cqw 0}
+  .awards dt {font-size:clamp(1rem,4.68cqw,1.25rem)}
+  .awards dd {gap:1.45cqw}
+  .awards dd span {font-size:clamp(.87rem,4cqw,1.18rem)}
+  .awards dd b {font-size:9cqw}
+  html[lang=sw] .awards dt {max-width:43%}
+}
+@media(max-width:374px){
+  .event-date svg {display:none}
+  .count-clock span {font-size:.68rem}
+}
+@media(max-width:760px) and (max-height:690px){
+  .match {padding-block:6cqw}
+  .payouts {padding-block:6cqw}
+  .awards>div {padding-block:3.1cqw}
+  .count-clock:not([hidden]) {margin-block:4.5cqw 5cqw}
+}
+@media(max-width:344px){
+  .event-date {font-size:.86rem}
+  .match .join {font-size:.91rem;gap:.52em;padding-inline:.7em}
+  .awards dt {font-size:.9rem}
+  .count-clock span {font-size:.61rem}
+}
