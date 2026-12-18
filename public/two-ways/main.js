@@ -1,8 +1,9 @@
 import {archive,photo,connect} from './content.js';
+import {compact,rail,mobileControls} from './mobile.js';
 import {attachReveal} from './reveal.js';
 import {createTournament} from './tournament.js';
 const $=(selector,el=document)=>el.querySelector(selector), $$=(selector,el=document)=>Array.from(el.querySelectorAll(selector));
-const stage=$('.stage'),grid=$('.hero-grid'),openSection=$('.opening'), shop=$('.shopstage'),shopSection=$('.product'),bar=$('#bar'),end=$('#finale'),track=$('.portraits'),scroller=$('.carousel'), menu=$('#navigation'),menuBtn=$('[data-menu]'),round=$('#round'),tablet=matchMedia('(max-width:760px)'), reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const stage=$('.stage'),grid=$('.hero-grid'),openSection=$('.opening'), shop=$('.shopstage'),shopSection=$('.product'),bar=$('#bar'),end=$('#finale'),track=$('.portraits'),scroller=$('.carousel'), menu=$('#navigation'),menuBtn=$('[data-menu]'),round=$('#round'), reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const clamp=x=>Math.min(1,Math.max(0,x)), fraction=(a,b,x)=>clamp((x-a)/(b-a));
 const smooth=(a,b,x)=>{let p=fraction(a,b,x);return p*p*(3-2*p)};
 let lang='en',prices=null, group=archive,video={en:'wGd1QJHSU0E',sw:'2WwyuwJjwTk'},active=0;
@@ -56,14 +57,16 @@ $$('[data-download]').forEach(b=>b.onclick=()=>{
 });
 $('[data-product]').onclick=()=>show($('#product-detail'));
 menuBtn.onclick=()=>{
- const current=$$('#navigation nav a').filter(a=>$(a.hash).getBoundingClientRect().top<=innerHeight*.45).pop();
+ $('.round-link').hidden=$('#upcoming').hidden;
+ show(menu);
+ const current=$$('#navigation nav a').filter(a=>a.getClientRects().length&&$(a.hash).getBoundingClientRect().top<=innerHeight*.45).pop();
  $$('#navigation nav a').forEach(a=>a.classList.toggle('current',a===current));
- show(menu)
 };
 $$('#navigation nav a').forEach(a=>{
  a.onclick=()=>menu.close();
  a.onpointerenter=a.onfocus=()=>{
-   const old=$('.menu-photo img'),src='/two-ways/assets/'+a.dataset.image+'.webp';if(old.getAttribute('src')===src)return;
+   if(compact.matches)return;
+  const old=$('.menu-photo img'),src='/two-ways/assets/'+a.dataset.image+'.webp';if(old.getAttribute('src')===src)return;
    const img=new Image();img.alt='';img.src=src;old.replaceWith(img)
  };
 });
@@ -112,23 +115,17 @@ function podium(next,force=false){
  });
  track.replaceChildren(...figures);$('.dots').replaceChildren(...figures.map(()=>document.createElement('i')));
  $$('.switch').forEach(b=>b.hidden=figures.length<=1);
- labels();requestAnimationFrame(()=>{choose(active,false);queue()})
+ labels();requestAnimationFrame(()=>{winners.measure(active);markDot();queue()})
 }
-function choose(i,animate=true){
- const n=track.children.length;
- active=(i+n)%n;
- if(tablet.matches){
- const el=track.children[active];scroller.scrollTo({left:el.offsetLeft+(el.offsetWidth-scroller.clientWidth)/2,behavior:animate&&!reduced.matches?'smooth':'instant'});
- }
- markDot()
-}
+const winners=rail(scroller,track,reduced,i=>{active=i;markDot()});
 function markDot(){$$('.dots i').forEach((n,i)=>n.classList.toggle('active',active===i))}
-scroller.addEventListener('scroll',()=>{
- if(!tablet.matches)return;
- let best=Infinity;
- Array.from(track.children).forEach((el,i)=>{const d=Math.abs(el.getBoundingClientRect().left+el.offsetWidth/2-innerWidth/2);if(d<best){best=d;active=i}});
- markDot();
-},{passive:true});
+function choose(i){winners.go(i)}
+track.addEventListener('click',e=>{
+ if(!compact.matches)return;
+ const card=e.target.closest('figure');
+ if(card)choose(Array.from(track.children).indexOf(card));
+});
+mobileControls(reduced);
 $('.next').onclick=()=>choose(active+1);$('.prev').onclick=()=>choose(active-1);
 $('.champ-foot').onkeydown=e=>{if(e.key==='ArrowRight')choose(active+1);if(e.key==='ArrowLeft')choose(active-1)};
 function stock(){
@@ -145,14 +142,20 @@ const centerTitle=new ResizeObserver(()=>{
  $('#shop-title').style.setProperty('--balance',(difference/2)+'px');
 });
 centerTitle.observe(shopLeft);centerTitle.observe(shopRight);
-const reveal=attachReveal(stage);
+const reveal=attachReveal(stage,compact);
 const scenes=$$('.winners,.product,.tutorial,.social,footer');
 const [champs,,how,social]=scenes;
+const posts=$('.posts');
 let pending=0;
-const put=(el,k,v)=>el.style.setProperty('--'+k,v);
+const put=(el,k,v)=>{
+ const next=String(v);
+ if(el.style.getPropertyValue('--'+k)!==next)el.style.setProperty('--'+k,next);
+};
 function update(){
  pending=0;
  const h=innerHeight,top=openSection.getBoundingClientRect().top;
+ const y=scrollY,rects=scenes.map(el=>el.getBoundingClientRect());
+ const shopHeight=shop.offsetHeight,shopDistance=Math.max(0,shopSection.offsetHeight-shopHeight);
  const p=reduced.matches?0:clamp(-top/Math.max(1,openSection.offsetHeight-stage.offsetHeight));
  const fade=smooth(.045,.29,p),device=smooth(.12,.72,p);
  put(stage,'fade',fade);put(stage,'change',smooth(.10,.62,p));put(stage,'device',device);
@@ -161,27 +164,31 @@ function update(){
  const hidden=fade>.94;
  if(grid.inert!==hidden){grid.inert=hidden;$('.scrollcue').inert=hidden}
  reveal.enable(p<.22&&!reduced.matches,1-smooth(.012,.205,p));
- const y=scrollY,rects=scenes.map(el=>el.getBoundingClientRect());let section=-1;
+ let section=-1;
  rects.forEach((rect,i)=>{if(rect.top<57)section=i});
  bar.classList.toggle('pinned',y>38);
  bar.classList.toggle('ink',section===0||section===3);
  bar.classList.toggle('dismissed',rects.at(-1).top < -4);
- if(reduced.matches){track.querySelectorAll('figure').forEach(el=>el.removeAttribute('style'));[shop,end,how,$('.posts')].forEach(el=>el.removeAttribute('style'));return}
+ if(reduced.matches){
+   for(const card of track.children)for(const name of ['slide','fall','flying'])card.style.removeProperty('--'+name);
+   [shop,end,how,posts].forEach(el=>el.removeAttribute('style'));return
+ }
  const [c,r,l,f,z]=rects;
  const progress=clamp(1-c.top/h);
  Array.from(track.children).forEach((el,i)=>{
  const t=smooth(.15+.085*i,.83+.057*i,progress);
- put(el,'slide',(1-t)*(105+10*i)+'vw');put(el,'flying',15*(1-t)+'deg');put(el,'fall',55*(1-t)+'px');
+ if(compact.matches)put(el,'fall',55*(1-t)+'px');
+ else {put(el,'slide',(1-t)*(105+10*i)+'vw');put(el,'flying',15*(1-t)+'deg')}
  });
 
- const shopDistance=Math.max(0,shopSection.offsetHeight-shop.offsetHeight);
  // Arrive from the edges, hold two equal halves, then let the products overlap.
  const shopP=clamp(-r.top/Math.max(1,shopDistance));
- put(shop,'enter',smooth(.035,.78,r.top/shop.offsetHeight));
+ put(shop,'enter',smooth(.035,.78,r.top/shopHeight));
  put(shop,'join',smooth(.08,.85,shopP));
  put(shop,'close',smooth(.14,.91,shopP));
  put(how,'par',Math.min(1,Math.max(-1,l.top/h))*-7+'%');
- put($('.posts'),'spread',smooth(.86,.08,f.top/h));
+ put(how,'approach',smooth(.98,-.45,l.top/h));
+ put(posts,'spread',smooth(.86,.08,f.top/h));
  put(end,'written',smooth(.82,.26,z.top/h));put(end,'lift',smooth(.83,.02,z.top/h))
 }
 function queue(){if(!pending)pending=requestAnimationFrame(update)}
@@ -192,4 +199,3 @@ reduced.addEventListener('change',queue);
 new ResizeObserver(queue).observe(document.body);
 podium(archive,true);language();update();
 connect({podium,product:p=>{prices=p;stock()},guides:list=>{list.forEach(r=>{if(['en','sw'].includes(r.language))video[r.language]=r.youtube_id});tutorial()},event:tournament.schedule});
-

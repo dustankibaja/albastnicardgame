@@ -13,7 +13,7 @@ const rim=Array.from({length:116},(_,i)=>{
 });
 const colors=['#ffe03c','#fff','#fff','#c2faff','#a7dafe','#ffd400'];
 
-export function attachReveal(stage){
+export function attachReveal(stage,compact){
   const target=stage.querySelector('#phone-motion');
   const phone=target.querySelector('.app-layer');
   const deck=target.querySelector('.deck-layer');
@@ -30,16 +30,20 @@ export function attachReveal(stage){
   let aimX=.5,aimY=.5,cx=.5,cy=.5,dx=0,dy=0,tx=0,ty=0;
   let moved=-10,lastNear=-10,entered=-10,prior=null,control=0,size=0;
   let particles=[],choice=null,choiceAt=-10;
+  const grid=stage.querySelector('.hero-grid');
+  let drag=null,ignoreClick=0;
   function measure(){
-    const b=stage.getBoundingClientRect(),r=target.getBoundingClientRect();
-    sw=b.width;sh=b.height;w=r.width;h=r.height;
-    ox=r.left-b.left;oy=r.top-b.top;baseX=b.left;baseY=b.top;
+    const b=stage.getBoundingClientRect();
+    sw=b.width;sh=b.height;w=target.offsetWidth;h=target.offsetHeight;
+    // Measure the untransformed slot so the entrance animation never shifts the touch coordinates.
+    ox=target.offsetLeft;oy=target.offsetTop;baseX=b.left;baseY=b.top;
     const ratio=Math.min(window.devicePixelRatio||1,1.25,1950/sw);
-    canvas.width=Math.round(sw*ratio);canvas.height=Math.round(sh*ratio);
+    const cw=Math.round(sw*ratio),ch=Math.round(sh*ratio);
+    if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch}
     ctx.setTransform(ratio,0,0,ratio,0,0);
   }
   function fleck(x,y,force=1,ux=0,uy=0){
-    if(particles.length>=205)return;
+    if(particles.length>=(compact.matches?88:205))return;
     const a=Math.random()*tau, v=force*(18+Math.random()*82);
     particles.push({x,y,u:v*cos(a)+ux,v:v*sin(a)+uy,angle:a,
       r:(.7+Math.random()*2.85)*Math.min(1.22,w/260+.24),
@@ -83,7 +87,9 @@ export function attachReveal(stage){
     const points=[];
     const speed=Math.min(1,Math.abs(s-oldSize)*62);
     const scatter=(.028+.093*speed)*Math.min(1,s*9);
-    for(const {a,x:u,y:v} of rim){
+    const step=compact.matches?2:1;
+    for(let index=0;index<rim.length;index+=step){
+      const {a,x:u,y:v}=rim[index];
       const ripple=.128*sin(3*a+2.2*t)+.093*cos(5*a-2.9*t)+
           .058*sin(10*a+3.4*t)+.036*sin(19*a-3.5*t)+.022*cos(31*a+6*t);
       const r=radius+Math.min(.49,radius)*ripple*wave;
@@ -98,12 +104,52 @@ export function attachReveal(stage){
     deck.style.clipPath='polygon('+outline+')';
     phone.style.clipPath='polygon(evenodd,-175% -100%,275% -100%,275% 200%,-175% 200%,-175% -100%,'+outline+')';
   }
+  // Leave vertical panning and pinch zoom to the browser. Horizontal motion
+  // controls the same reveal boundary as the desktop pointer.
+  function startTouch(e){
+    if(!active||!e.isPrimary||e.button!==0||e.target.closest('button,a')||
+       (e.pointerType==='mouse'&&!compact.matches))return;
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,from:size>.5?1:0,at:size,tracking:false};
+  }
+  function settle(value){
+    resetPointer();
+    choice=value;
+    // Resume the automatic cycle on the same subject once the hold ends.
+    t=value?2.72:5.99;
+    choiceAt=t;
+  }
+  function endTouch(e){
+    // Touch browsers capture to the child first, then hand off to the grid.
+    if(e.type==='lostpointercapture'&&e.target!==grid)return;
+    if(!drag||e.pointerId!==drag.id)return;
+    if(drag.tracking){
+      const distance=Math.abs(e.clientX-drag.x);
+      const flip=e.type==='pointerup' && distance>Math.min(48,sw*.105);
+      settle(flip?1-drag.from:drag.from);
+      ignoreClick=performance.now()+340;
+    }
+    drag=null;grid.classList.remove('is-dragging');
+  }
   function pointer(e){
-    if(!active||e.pointerType==='touch')return;
+    if(!active)return;
+    const touch=drag&&drag.id===e.pointerId;
+    if(!touch&&(e.pointerType==='touch'||drag))return;
+    if(touch){
+      const across=Math.abs(e.clientX-drag.x),down=Math.abs(e.clientY-drag.y);
+      if(!drag.tracking){
+        if(down>across&&down>7){drag=null;return}
+        if(across<7||across<down*1.25)return;
+        drag.tracking=true;grid.setPointerCapture(e.pointerId);
+        grid.classList.add('is-dragging');
+        prior=null;entered=t;
+      }
+      choice=mix(drag.at,1-drag.from,clamp(across/Math.max(72,sw*.36)));
+      choiceAt=t;
+    }
     const x=e.clientX-baseX,y=e.clientY-baseY;
     moved=t;tx=x/sw-.5;ty=y/sh-.5;
     const nearX=(x-ox)/w,nearY=(y-oy)/h;
-    if(nearX>-.24&&nearX<1.24&&nearY>-.08&&nearY<1.08){
+    if(touch||(nearX>-.24&&nearX<1.24&&nearY>-.08&&nearY<1.08)){
       if(lastNear<t-.4)entered=t;
       lastNear=t;aimX=clamp(nearX);aimY=clamp(nearY);
     }
@@ -119,10 +165,8 @@ export function attachReveal(stage){
     field.style.removeProperty('--wiggle');field.style.removeProperty('--sway');
   }
   function replay(){
-    if(!active)return;
-    // Touch and keyboard activation alternate the subject for a moment.
-    resetPointer();choice=null;
-    t=size>.48?4.25:1.22;
+    if(!active||performance.now()<ignoreClick)return;
+    settle(size>.48?0:1);
   }
   function draw(now){
     frame=0;
@@ -147,9 +191,9 @@ export function attachReveal(stage){
     // On inactivity the loop keeps running, including on touch screens.
     const brush=.26+.74*ease(.04,.84,t-entered);
     const ready=logo.complete&&logo.naturalWidth>0;
-    const emphasis=choice===null?0:1-ease(.92,1.65,t-choiceAt);
+    const emphasis=drag?.tracking?1:choice===null?0:1-ease(.92,1.65,t-choiceAt);
     const goal=ready?mix(mix(idle,brush,control),choice,emphasis)*weight:0;
-    size=mix(size,goal,1-Math.exp(-dt*(control>.1?10:15)));
+    size=mix(size,goal,1-Math.exp(-dt*(drag?.tracking?24:control>.1?10:15)));
     const drift=1-ease(.27,.91,size);
     const mx=mix(.5-.44*cos(1.64*t),aimX,control);
     const my=mix(.5+.31*sin(1.25*t+.66),aimY,control);
@@ -180,7 +224,7 @@ export function attachReveal(stage){
       wake();return
     }
     target.removeAttribute('role');target.removeAttribute('tabindex');
-    stop();resetPointer();choice=null;setMode('app');
+    stop();resetPointer();drag=null;grid.classList.remove("is-dragging");choice=null;setMode('app');
     size=oldSize=control=tx=ty=dx=dy=t=0;
     for(const prop of ['--tiltx','--tilty','--twist','translate'])target.style.removeProperty(prop);
   }
@@ -192,6 +236,10 @@ export function attachReveal(stage){
     link.addEventListener('pointerleave',()=>{choice=null});
     link.addEventListener('blur',()=>{choice=null});
   });
+  grid.addEventListener('pointerdown',startTouch,{passive:true});
+  for(const event of ['pointerup','pointercancel','lostpointercapture']){
+    grid.addEventListener(event,endTouch,{passive:true});
+  }
   stage.addEventListener('pointermove',pointer,{passive:true});
   stage.addEventListener('pointerleave',resetPointer);
   target.addEventListener('click',replay);

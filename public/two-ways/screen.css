@@ -248,7 +248,7 @@ dialog::backdrop{background:#020d3c94;backdrop-filter:blur(10px)}
  .bands{font-size:9.35vw}
  .product{height:194svh}.tutorial{height:81svh}
 }
-@media (max-width:760px){
+@media (max-width:760px), (min-width:761px) and (max-width:1024px) and (max-aspect-ratio:4/5){
  :root{--side:5.1vw}
  .bar{padding:clamp(11px,2.1svh,24px) var(--side)}
  .bar.pinned{padding-block:10px}
