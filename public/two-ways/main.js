@@ -130,11 +130,14 @@ $('.next').onclick=()=>choose(active+1);$('.prev').onclick=()=>choose(active-1);
 $('.champ-foot').onkeydown=e=>{if(e.key==='ArrowRight')choose(active+1);if(e.key==='ArrowLeft')choose(active-1)};
 function stock(){
  let available=prices?.availability==='available',sold=prices?.availability==='unavailable';
- let text=available?tr('Available. See the shop for details.','Zinapatikana. Tembelea duka kwa maelezo.'):sold?tr('This deck is currently unavailable.','Karata hizi hazipatikani kwa sasa.'):tr('Card availability updates are coming soon.','Taarifa za upatikanaji wa karata zinakuja hivi karibuni.');
+ let text=available?tr('Available.','Zinapatikana.'):sold?tr('This deck is currently unavailable.','Karata hizi hazipatikani kwa sasa.'):tr('Card availability updates are coming soon.','Taarifa za upatikanaji wa karata zinakuja hivi karibuni.');
  if(available&&prices.price_amount>0&&prices.currency)text=prices.currency+' '+Number(prices.price_amount).toLocaleString('en')+' · '+text;
+ const description=$('#product-description');
+ description.textContent=(lang==='sw' && prices?.description_sw?.trim()) || prices?.description?.trim() || '';
+ description.hidden=!description.textContent;
  $('#stock').textContent=text;$('[data-product] span').textContent=available?tr('Get the deck','Pata karata'):tr('Check availability','Angalia upatikanaji');
 }
-function tutorial(){$('[data-tutorial]').href='https://www.youtube.com/watch?v='+video[lang];$('[data-tutorial-en]').href='https://www.youtube.com/watch?v='+video.en}
+function tutorial(){$('[data-tutorial]').href='https://www.youtube.com/watch?v='+video[lang]}
 // Account for the actual rendered width of both phrases, including after language changes.
 const [shopLeft,shopRight]=$$('#shop-title span');
 const centerTitle=new ResizeObserver(()=>{

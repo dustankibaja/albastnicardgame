@@ -175,6 +175,9 @@ figcaption span{font-size:clamp(1rem,1.35vw,1.7rem)}
 .post span{font-weight:bold;position:relative;padding:9%;gap:.5rem;font-size:clamp(1rem,1.3vw,2rem)}
 .post b{position:absolute;left:8%;width:84%;text-transform:uppercase;font:700 min(5.1vw,9.8svh)/.92 var(--display);text-align:left;letter-spacing:-.026em}
 .post img{width:100%}
+.posts .post{container-type:inline-size}
+.posts .post.middle b{font-size:19cqw}
+.posts .post.tricks b{font-size:17cqw;max-width:77%}
 .community{color:white;background:var(--ink)}
 .community img,.community:after{position:absolute;inset:0;height:100%;object-fit:cover;object-position:42% center;z-index:-2}
 .community:after{content:"";z-index:-1;background:linear-gradient(#010f3ba8,transparent 42%,#031031df)}
@@ -226,6 +229,8 @@ dialog::backdrop{background:#020d3c94;backdrop-filter:blur(10px)}
 .menu-photo img{width:100%;height:min(68svh,38vw);object-fit:contain}
 #navigation .menu-photo img{animation:enter .55s var(--fast)}
 .modal{width:min(94vw,495px);max-height:94svh;border-radius:2.15rem;padding:50px 32px 36px;text-align:center}
+#product-description{white-space:pre-line;overflow-wrap:anywhere;margin-bottom:0}
+#product-detail .pill{white-space:normal}
 .modal[open]{animation:enter .48s var(--fast)}
 .modal img{margin:0 auto 1.4rem}
 .modal .mini{width:118px;margin:-25px auto -10px;rotate:-7deg}

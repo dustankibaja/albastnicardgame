@@ -30,7 +30,7 @@ export function connect({podium,product,guides,event}){
        const list=row?.winners?.filter(w=>w.display_name&&[1,2,3].includes(w.placement)).sort((a,b)=>a.placement-b.placement);
        if(list?.length)podium({number:row.tournament_number,winners:list});
     }),
-    read('products',{select:'slug,availability,price_amount,currency',published:'eq.true',slug:'eq.physical-cards',limit:1}).then(([item])=>product(item)),
+    read('products',{select:'slug,description,description_sw,availability,price_amount,currency',published:'eq.true',slug:'eq.physical-cards',limit:1}).then(([item])=>product(item)),
     read('how_to_play_videos',{select:'language,youtube_id',active:'eq.true',published:'eq.true'}).then(rows=>guides(rows.filter(row=>/^[\w-]{11}$/.test(row.youtube_id)))),
     Promise.all([read('tournaments',{select:'tournament_number,starts_at',published:'eq.true',status:'eq.upcoming',starts_at:'gt.'+new Date().toISOString(),order:'starts_at.asc',limit:1}),read('site_settings',{select:'value',key:'eq.tournament_countdown_enabled',is_public:'eq.true',limit:1})]).then(([[race],[flag]])=>event(race,flag?.value===true))
   ];

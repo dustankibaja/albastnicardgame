@@ -5,17 +5,11 @@ with the physical cards around a table, or on the Albastini app.
 
 **INGIA UWANJANI TUCHEZE.**
 
-## Status: Final handoff complete — ready to deploy on Vercel
+## Two ways to play
 
-- Phase 1 (`docs/PHASE-1.md`): truthful, safe, stable foundation.
-- Phase 2 (`docs/PHASE-2.md`): visual system, motion, hero and chapter redesign.
-- Phase 3 (`docs/PHASE-3.md`): art-direction refinement, asset slots, provenance.
-- Phase 4 (`docs/PHASE-4.md`): real David portrait, real table and card-front photography.
-- Phase 5 (`docs/PHASE-5.md`): launch QA.
-- Final handoff (`docs/FINAL-HANDOFF.md`): verified #26 champions, #27 on 12 Dec, champions carousel, official brand mark, Vercel.
-
-Hand-offs: `docs/ASSET-SPECS.md`, `docs/CTA-AUDIT.md`, `docs/LANGUAGE-REVIEW.md`,
-`assets-source/README.md`.
+The public site is one continuous page. Existing `/shop` links lead to the deck at
+`/#cards`. The admin panel remains available at `/admin`. The phase documents in
+`docs/` cover the earlier design and asset history.
 
 Genuine source originals live untouched in `assets-source/` (not bundled), with
 derivative steps documented next to them.
@@ -44,42 +38,21 @@ npx tsc --noEmit # type-check
 npm run lint
 ```
 
-## Where things live
+## Editing the site
 
-```text
-src/
-├── content/              the only place public data lives (version-controlled)
-│   ├── tournaments.ts    tournaments: typed, verified fields only
-│   ├── winners.ts        verified winners only (image optional)
-│   ├── links.ts          app store links (NEED VERIFICATION)
-│   ├── brand.ts          brand mark; swap in the official logo here
-│   ├── assets.ts         image registry with provenance (swap scans here)
-│   └── navigation.ts     section anchors
-├── lib/
-│   ├── tournament.ts     phase (upcoming/live/ended), countdown, Tanzania-time formatting
-│   └── i18n.tsx          all English + Kiswahili copy
-├── components/site/      page sections and shared CTAs
-│   ├── DownloadButton    APP CTA family (yellow, opens the store dialog)
-│   └── CardsButton       PHYSICAL CARD CTA family (outline, goes to #cards)
-└── routes/index.tsx      the homepage
-archive/admin-prototype/  the disabled admin panel, kept for reference only
-```
+| Change | Where to edit |
+|---|---|
+| Sections, English and Swahili captions, app downloads and social links | `src/two-ways.html` |
+| Visuals and motion | `public/two-ways/screen.css`, `main.js` and `reveal.js` |
+| Mobile layout and swipe controls | `public/two-ways/mobile.css` and `mobile.js` |
+| Approved images | `public/two-ways/assets/` |
+| Published winners, tournaments, product details and tutorial videos | Admin panel. The public page reads published records via `public/two-ways/content.js`. |
+| Fallback schedule, prize amounts and countdown | `public/two-ways/tournament.js` and the initial markup in `src/two-ways.html` |
 
-## Images
-
-Sources live in `src/assets/`. After replacing or adding one, run
-`node scripts/optimize-images.mjs` to regenerate the AVIF/WebP variants.
-
-## Updating tournaments and winners
-
-Edit `src/content/tournaments.ts` or `src/content/winners.ts` and redeploy.
-
-- Use full ISO times with the Tanzania offset, e.g. `2026-11-21T20:00:00+03:00`.
-- Leave `startAt` out until the start time is confirmed. The site then shows the date
-  with "details coming soon", and never a countdown or a "live" state.
-- Set `status: "completed"` once an event is over. Even if you forget, an event stops
-  being shown as upcoming/live after its calendar day ends in Tanzania.
-- Winners without a photo render as text-only cards. Never add a placeholder portrait.
+The homepage is served through `src/home.server.ts`. Keep its links and assets
+root-relative. Check `/#social` on desktop and mobile after changing a card.
+The three social destinations should stay the same across languages while
+the tutorial in `/#how-to-play` switches languages.
 
 ## Deploying on Vercel
 
@@ -93,14 +66,3 @@ Edit `src/content/tournaments.ts` or `src/content/winners.ts` and redeploy.
    JSON-LD. Never guess it. See `.env.example`.
 4. Preview deployments are not indexed by Vercel by default; canonical/sitemap only
    ever point at `VITE_SITE_URL`.
-
-## Routine content updates (no UI code changes)
-
-| Change | File |
-|---|---|
-| Next tournament (number, date, start time, status, registration) | `src/content/tournaments.ts` |
-| Winners (display name, placement, location, photo, fit/position) | `src/content/winners.ts` |
-| Prize structure (1st/2nd/3rd, TSH) | `tournamentPrizeStructure` in `src/content/winners.ts` |
-| Store links | `src/content/links.ts` |
-| Brand mark / images | `src/content/assets.ts` + `scripts/optimize-images.mjs` |
-| Site copy (EN/SW) | `src/lib/i18n.tsx` |

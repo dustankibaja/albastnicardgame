@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { homeResponse } from "../home.server";
 
 // The DOM and its animation timeline belong to the homepage module. Serve one
-// complete document for / and leave the shop and admin shell to TanStack.
+// complete document for / and leave the admin shell to TanStack.
 export const Route = createFileRoute("/")({
   server: {
     handlers: {
