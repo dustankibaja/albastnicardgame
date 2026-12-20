@@ -6,7 +6,7 @@ const $=(selector,el=document)=>el.querySelector(selector), $$=(selector,el=docu
 const stage=$('.stage'),grid=$('.hero-grid'),openSection=$('.opening'), shop=$('.shopstage'),shopSection=$('.product'),bar=$('#bar'),end=$('#finale'),track=$('.portraits'),scroller=$('.carousel'), menu=$('#navigation'),menuBtn=$('[data-menu]'),round=$('#round'), reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const clamp=x=>Math.min(1,Math.max(0,x)), fraction=(a,b,x)=>clamp((x-a)/(b-a));
 const smooth=(a,b,x)=>{let p=fraction(a,b,x);return p*p*(3-2*p)};
-let lang='en',prices=null, group=archive,video={en:'wGd1QJHSU0E',sw:'2WwyuwJjwTk'},active=0;
+let lang='en',group=archive,video={en:'wGd1QJHSU0E',sw:'2WwyuwJjwTk'},active=0;
 try{if(localStorage.getItem('albastini-lang')==='sw')lang='sw'}catch{}
 const tr=(en,sw)=>lang==='en'?en:sw;
 const tournament=createTournament($('#upcoming'),reduced);
@@ -37,7 +37,7 @@ function language(){
  menu.setAttribute('aria-label',tr('Menu','Menyu'));
  scroller.setAttribute('aria-label',tr('Champions','Mabingwa'));
  document.title=tr('Albastini — Two ways to play. One game.','Albastini — Njia mbili za kucheza. Mchezo mmoja.');
- labels();stock();tutorial();tournament.language(lang);queue();
+ labels();tutorial();tournament.language(lang);queue();
 }
 $$('[data-lang]').forEach(el=>el.onclick=()=>{lang=tr('sw','en');try{localStorage.setItem('albastini-lang',lang)}catch{}language()});
 function show(d){
@@ -55,11 +55,10 @@ $$('[data-download]').forEach(b=>b.onclick=()=>{
  $('#join-instruction').hidden=!joining;
  show($('#download'));
 });
-$('[data-product]').onclick=()=>show($('#product-detail'));
 menuBtn.onclick=()=>{
  $('.round-link').hidden=$('#upcoming').hidden;
  show(menu);
- const current=$$('#navigation nav a').filter(a=>a.getClientRects().length&&$(a.hash).getBoundingClientRect().top<=innerHeight*.45).pop();
+ const current=$$('#navigation nav a').filter(a=>a.hash&&a.getClientRects().length&&$(a.hash).getBoundingClientRect().top<=innerHeight*.45).pop();
  $$('#navigation nav a').forEach(a=>a.classList.toggle('current',a===current));
 };
 $$('#navigation nav a').forEach(a=>{
@@ -128,15 +127,6 @@ track.addEventListener('click',e=>{
 mobileControls(reduced);
 $('.next').onclick=()=>choose(active+1);$('.prev').onclick=()=>choose(active-1);
 $('.champ-foot').onkeydown=e=>{if(e.key==='ArrowRight')choose(active+1);if(e.key==='ArrowLeft')choose(active-1)};
-function stock(){
- let available=prices?.availability==='available',sold=prices?.availability==='unavailable';
- let text=available?tr('Available.','Zinapatikana.'):sold?tr('This deck is currently unavailable.','Karata hizi hazipatikani kwa sasa.'):tr('Card availability updates are coming soon.','Taarifa za upatikanaji wa karata zinakuja hivi karibuni.');
- if(available&&prices.price_amount>0&&prices.currency)text=prices.currency+' '+Number(prices.price_amount).toLocaleString('en')+' · '+text;
- const description=$('#product-description');
- description.textContent=(lang==='sw' && prices?.description_sw?.trim()) || prices?.description?.trim() || '';
- description.hidden=!description.textContent;
- $('#stock').textContent=text;$('[data-product] span').textContent=available?tr('Get the deck','Pata karata'):tr('Check availability','Angalia upatikanaji');
-}
 function tutorial(){$('[data-tutorial]').href='https://www.youtube.com/watch?v='+video[lang]}
 // Account for the actual rendered width of both phrases, including after language changes.
 const [shopLeft,shopRight]=$$('#shop-title span');
@@ -201,4 +191,4 @@ window.addEventListener('pageshow',queue);
 reduced.addEventListener('change',queue);
 new ResizeObserver(queue).observe(document.body);
 podium(archive,true);language();update();
-connect({podium,product:p=>{prices=p;stock()},guides:list=>{list.forEach(r=>{if(['en','sw'].includes(r.language))video[r.language]=r.youtube_id});tutorial()},event:tournament.schedule});
+connect({podium,guides:list=>{list.forEach(r=>{if(['en','sw'].includes(r.language))video[r.language]=r.youtube_id});tutorial()},event:tournament.schedule});

@@ -7,8 +7,9 @@ with the physical cards around a table, or on the Albastini app.
 
 ## Two ways to play
 
-The public site is one continuous page. Existing `/shop` links lead to the deck at
-`/#cards`. The admin panel remains available at `/admin`. The phase documents in
+The homepage includes an animated deck section at `/#cards`. The dedicated shop at
+`/shop` shows the product gallery, published availability, price and an Instagram
+contact link. The admin panel remains at `/admin`. The phase documents in
 `docs/` cover the earlier design and asset history.
 
 Genuine source originals live untouched in `assets-source/` (not bundled), with
@@ -42,6 +43,7 @@ npm run lint
 
 | Change | Where to edit |
 |---|---|
+| Safari Edition page and gallery | `src/shop.html`, `public/two-ways/shop.css` and `public/two-ways/shop.js` |
 | Sections, English and Swahili captions, app downloads and social links | `src/two-ways.html` |
 | Visuals and motion | `public/two-ways/screen.css`, `main.js` and `reveal.js` |
 | Mobile layout and swipe controls | `public/two-ways/mobile.css` and `mobile.js` |
@@ -49,7 +51,7 @@ npm run lint
 | Published winners, tournaments, product details and tutorial videos | Admin panel. The public page reads published records via `public/two-ways/content.js`. |
 | Fallback schedule, prize amounts and countdown | `public/two-ways/tournament.js` and the initial markup in `src/two-ways.html` |
 
-The homepage is served through `src/home.server.ts`. Keep its links and assets
+The homepage and shop are served through `src/home.server.ts`. Keep its links and assets
 root-relative. Check `/#social` on desktop and mobile after changing a card.
 The three social destinations should stay the same across languages while
 the tutorial in `/#how-to-play` switches languages.

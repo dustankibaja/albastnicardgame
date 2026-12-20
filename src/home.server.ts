@@ -1,15 +1,17 @@
 import { site } from "./content/site";
 import template from "./two-ways.html?raw";
+import shopTemplate from "./shop.html?raw";
 
 function attribute(value: string) {
   return value.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
 }
 
 // Preserve the existing opt-in policy for canonical URLs and social artwork.
-function metadata() {
+function metadata(path: "/" | "/shop") {
   const tags = [];
   if (site.url) {
     const home = site.url + "/";
+    const canonical = site.url + path;
     const structured = {
       "@context": "https://schema.org",
       "@graph": [
@@ -21,8 +23,8 @@ function metadata() {
       ],
     };
     tags.push(
-      `<link rel="canonical" href="${attribute(home)}">`,
-      `<meta property="og:url" content="${attribute(home)}">`,
+      `<link rel="canonical" href="${attribute(canonical)}">`,
+      `<meta property="og:url" content="${attribute(canonical)}">`,
       `<script type="application/ld+json">${JSON.stringify(structured).replaceAll("<", "\\u003c")}</script>`,
     );
   }
@@ -42,10 +44,20 @@ function metadata() {
   return tags.join("\n");
 }
 
-const html = template.replace("<!-- site-metadata -->", metadata);
+const html = template.replace("<!-- site-metadata -->", () => metadata("/"));
+
+const shop = shopTemplate.replace("<!-- site-metadata -->", () => metadata("/shop"));
 
 export function homeResponse(headOnly = false) {
-  return new Response(headOnly ? null : html, {
+  return pageResponse(html, headOnly);
+}
+
+export function shopResponse(headOnly = false) {
+  return pageResponse(shop, headOnly);
+}
+
+function pageResponse(document: string, headOnly: boolean) {
+  return new Response(headOnly ? null : document, {
     headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" },
   });
 }

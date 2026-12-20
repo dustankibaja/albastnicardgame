@@ -190,10 +190,8 @@
  .modal h2{font-size:clamp(2.3rem,10.4vw,3.7rem)}
  .modal p{font-size:1.04rem;line-height:1.38;margin:.85rem auto 1.4rem;max-width:32ch}
  .modal>img{width:clamp(70px,10svh,95px);margin-bottom:1.1rem}
- .modal .mini{width:clamp(96px,15svh,126px);margin:-18px auto -6px}
  .modal .stores{display:grid;grid-template-columns:1fr;gap:12px}
  .modal .stores a,.modal .pill{min-height:54px;width:100%}
- #download .stores a:last-child{background:var(--blue)}
  @keyframes sheet-in{from{transform:translateY(105%)}to{transform:translateY(0)}}
 }
 @media (max-width:360px){

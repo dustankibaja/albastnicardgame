@@ -70,10 +70,13 @@ function AdminDashboard() {
   const current = SECTIONS.find((s) => s.id === section) ?? SECTIONS[0];
 
   return (
-    <div className="min-h-screen bg-alba-paper text-alba-ink lg:grid lg:grid-cols-[17rem_1fr]">
+    <div className="game-dashboard min-h-screen bg-alba-paper text-alba-ink lg:grid lg:grid-cols-[17rem_1fr]">
       <aside className="border-b-2 border-alba-ink bg-alba-ink text-alba-paper lg:min-h-screen lg:border-b-0 lg:border-r-2">
         <div className="flex items-center justify-between px-5 py-4">
-          <p className="display-xl text-xl">ALBASTINI ADMIN</p>
+          <a className="game-brand" href="/">
+            <img src="/two-ways/assets/brandMark.webp" width="44" height="44" alt="" />
+            Albastini
+          </a>
           <button
             type="button"
             className="min-h-11 min-w-11 border-2 border-alba-paper px-3 text-sm font-bold lg:hidden"
@@ -102,9 +105,9 @@ function AdminDashboard() {
             </Link>
           ))}
           <div className="mt-6 grid gap-2 border-t border-alba-paper/30 pt-4">
-            <Link to="/" className="flex min-h-11 items-center px-3 text-sm underline">
+            <a href="/" className="flex min-h-11 items-center px-3 text-sm underline">
               View website
-            </Link>
+            </a>
             <button
               type="button"
               onClick={onLogout}
@@ -177,7 +180,7 @@ function Overview({ overview }: { overview: OverviewStats | null }) {
 
 function Fact({ label, value }: { label: string; value: string }) {
   return (
-    <div className="border-2 border-alba-ink p-5">
+    <div className="overview-fact p-5">
       <p className="label text-alba-blue">{label}</p>
       <p className="mt-2 text-xl font-bold">{value}</p>
     </div>

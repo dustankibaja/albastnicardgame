@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { getAdminSession, signInAdmin, signOutAdmin } from "@/lib/admin/auth.functions";
 import { loginPageAction } from "@/lib/admin/auth-core";
 import { loginSchema } from "@/lib/admin/schemas";
-import { AlbaButton } from "@/components/site/AlbaButton";
+import { GameFrame } from "@/components/GameFrame";
 
 type LoginError = "not-authorized" | undefined;
 
@@ -82,13 +82,11 @@ function LoginPage() {
   }
 
   return (
-    <main className="min-h-screen bg-alba-paper text-alba-ink">
-      <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-16">
-        <p className="label text-alba-blue">Albastini admin</p>
-        <h1 className="display-xl type-headline mt-3">Sign in</h1>
-        <p className="mt-4 text-base">
-          Administrators only. Accounts are created by the Albastini owner.
-        </p>
+    <GameFrame>
+      <section className="game-login" aria-labelledby="sign-in">
+        <p className="game-label">Albastini admin</p>
+        <h1 id="sign-in">Sign in<span>.</span></h1>
+        <p>For Albastini administrators only.</p>
 
         {notConfigured ? (
           <p role="alert" className="mt-8 border-l-4 border-alba-ink bg-alba-gold/30 p-4 text-sm">
@@ -147,12 +145,13 @@ function LoginPage() {
             </p>
           ) : null}
           <div>
-            <AlbaButton type="submit" size="lg" disabled={busy || notConfigured}>
+            <button className="login-button" type="submit" disabled={busy || notConfigured}>
               {busy ? "Signing in…" : "Sign in"}
-            </AlbaButton>
+            </button>
           </div>
         </form>
-      </div>
-    </main>
+        <a href="/" className="login-home">← Back to home</a>
+      </section>
+    </GameFrame>
   );
 }

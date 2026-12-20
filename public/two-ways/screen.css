@@ -229,11 +229,22 @@ dialog::backdrop{background:#020d3c94;backdrop-filter:blur(10px)}
 .menu-photo img{width:100%;height:min(68svh,38vw);object-fit:contain}
 #navigation .menu-photo img{animation:enter .55s var(--fast)}
 .modal{width:min(94vw,495px);max-height:94svh;border-radius:2.15rem;padding:50px 32px 36px;text-align:center}
-#product-description{white-space:pre-line;overflow-wrap:anywhere;margin-bottom:0}
-#product-detail .pill{white-space:normal}
 .modal[open]{animation:enter .48s var(--fast)}
 .modal img{margin:0 auto 1.4rem}
-.modal .mini{width:118px;margin:-25px auto -10px;rotate:-7deg}
+#download{
+  background:radial-gradient(ellipse 80% 34% at 50% 0%,#dce5ff,transparent),var(--paper);
+  box-shadow:0 28px 100px #03113855
+}
+#download>img{filter:drop-shadow(0 8px 8px #0611352b)}
+#download .stores a{transition:scale .25s var(--fast),background .25s,color .25s}
+#download .stores a:last-child{background:var(--blue)}
+@media(hover:hover){
+ #download .stores a:hover{scale:1.035;background:var(--gold);color:var(--ink)}
+}
+@media(prefers-reduced-motion:no-preference){
+ #download[open]>img{animation:deal-mark .55s var(--fast) both}
+ @keyframes deal-mark{from{opacity:0;transform:translateY(12px) rotate(-14deg) scale(.8)}}
+}
 .modal h2{font-size:clamp(2.5rem,5vw,3.55rem)}
 .modal p{font-size:1.125rem;margin:18px 0 28px;color:#405073}
 .stores{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
